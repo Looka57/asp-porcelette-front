@@ -33,7 +33,6 @@ function closeModal() {
 const newActuality = ref({
   titre: '',
   contenu: '',
-  datePublication: '',
   imageUrl: '',
   evenementId: null,
   userId: connectedUserId,
@@ -100,7 +99,6 @@ function resetForm() {
   newActuality.value = {
     titre: '',
     contenu: '',
-    datePublication: '',
     evenementId: null,
     userId: connectedUserId, // Réutiliser l'ID connecté
   };
@@ -125,8 +123,8 @@ async function handleSubmit() {
   isLoading.value = true;
 
   // 1. Validation de base
-  if (!newActuality.value.titre || !newActuality.value.contenu || !newActuality.value.datePublication) {
-    errorMessage.value = 'Veuillez remplir tous les champs obligatoires (Titre, Contenu, Date).';
+ if (!newActuality.value.titre || !newActuality.value.contenu) {
+  errorMessage.value = 'Veuillez remplir le titre et le contenu.';
     isLoading.value = false;
     return;
   }
@@ -135,7 +133,6 @@ async function handleSubmit() {
   const formData = new FormData();
   formData.append('Titre', newActuality.value.titre);
   formData.append('Contenu', newActuality.value.contenu);
-  formData.append('DatePublication', newActuality.value.datePublication);
   formData.append('UserId', newActuality.value.userId || "010c1ffc-2ebc-49ed-90a6-de46057b6d89");
   const selectedEventId = newActuality.value.evenementId;
 
@@ -224,11 +221,11 @@ onMounted(() => {
                 </div>
 
                 <div class="row">
-                  <div class="col-md-6 mb-3">
+                  <!-- <div class="col-md-6 mb-3">
                     <label for="datePublication" class="form-label">Date de publication</label>
                     <input type="date" class="form-control bg-secondary text-white border-0" id="datePublication"
                       v-model="newActuality.datePublication">
-                  </div>
+                  </div> -->
 
                   <div class="col-md-6 mb-3">
                     <label for="image" class="form-label ">Image</label>

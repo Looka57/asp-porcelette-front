@@ -9,8 +9,8 @@ const errorMessage = ref(null);
 const selectedDiscipline = ref('all');
 
 // Définition de 'aujourd'hui' à minuit pour une comparaison J-J stricte
-const today = new Date();
-today.setHours(0, 0, 0, 0);
+// const today = new Date();
+// today.setHours(0, 0, 0, 0);
 
 const DISCIPLINE_MAPPING = {
   1: 'judo',
@@ -65,27 +65,42 @@ const filteredActualites = computed(() => {
 });
 
 // --- Séparation des Actualités Passées et Futures ---
-const actualitesPassees = computed(() => {
-  return filteredActualites.value
-    .filter(a => new Date(a.dateDePublication) < today)
-    .sort((a, b) => new Date(b.dateDePublication) - new Date(a.dateDePublication));
+
+// --- Actualités récentes : période de mise en avant de 14 jours ---
+
+// --- Actualités récentes : 14 jours à partir de la date de publication ---
+
+const dateDebutMiseEnAvant = new Date();
+dateDebutMiseEnAvant.setHours(0, 0, 0, 0);
+dateDebutMiseEnAvant.setDate(dateDebutMiseEnAvant.getDate() - 13);
+
+const actualitesRecentes = computed(() => {
+  return filteredActualites.value.filter(a => {
+    const date = new Date(a.dateDePublication);
+    date.setHours(0, 0, 0, 0);
+
+    return date >= dateDebutMiseEnAvant;
+  });
 });
 
-const actualitesFutures = computed(() => {
-  return filteredActualites.value
-    .filter(a => {
-      const actuDate = new Date(a.dateDePublication);
-      actuDate.setHours(0, 0, 0, 0);
-      return actuDate >= today;
-    })
-    .sort((a, b) => new Date(a.dateDePublication) - new Date(b.dateDePublication));
+// L'actualité principale est toujours la plus récemment publiée.
+const actualitePrincipale = computed(() => {
+  return [...actualitesRecentes.value]
+    .sort((a, b) =>
+      new Date(b.dateDePublication) - new Date(a.dateDePublication)
+    )[0];
 });
 
-const actualitePrincipale = computed(() => actualitesFutures.value[0]);
-
+// Les autres actualités récentes sont affichées dans la colonne de droite.
 const actualitesSecondaires = computed(() => {
-  return actualitesPassees.value.slice(0, 4);
+  return actualitesRecentes.value
+    .filter(a => a.actualiteId !== actualitePrincipale.value?.actualiteId)
+    .sort((a, b) =>
+      new Date(b.dateDePublication) - new Date(a.dateDePublication)
+    )
+    .slice(0, 4);
 });
+
 
 // ===============================
 // 🔹 COULEURS & STYLES DYNAMIQUES
@@ -116,7 +131,8 @@ onMounted(fetchActualites);
     <!-- Bannière profil / actualité -->
     <div class="imgBaniereAikido">
       <div class="overlay">
-        <span class="text-uppercase tracking-wider fs-7 fw-bold text-warning d-block mb-2">Informations & Événements</span>
+        <span class="text-uppercase tracking-wider fs-7 fw-bold text-warning d-block mb-2">Informations &
+          Événements</span>
         <h1 class="display-3 text-uppercase text-white fw-black">
           Actualités du Club
         </h1>
@@ -163,7 +179,8 @@ onMounted(fetchActualites);
       <p class="m-0 text-light">Chargement des actualités...</p>
     </div>
 
-    <div v-else-if="errorMessage" class="alert alert-danger bg-danger bg-opacity-15 text-danger border-0 text-center py-4 mx-4">
+    <div v-else-if="errorMessage"
+      class="alert alert-danger bg-danger bg-opacity-15 text-danger border-0 text-center py-4 mx-4">
       {{ errorMessage }}
     </div>
 
@@ -183,27 +200,29 @@ onMounted(fetchActualites);
         <div class="col-lg-7 mb-4 mb-lg-0">
           <div class="d-flex align-items-center mb-4 pb-2 border-bottom border-secondary opacity-75">
             <h2 class="text-white h3 text-uppercase fw-bold m-0 tracking-wider">
-              <i class="bi bi-calendar-check text-info-custom me-2"></i> Événement à venir
+              <i class="bi bi-calendar-check text-info-custom me-2"></i> À la une
             </h2>
           </div>
 
-          <div v-if="actualitePrincipale" class="card bg-dark-card text-light rounded-4 shadow-lg actu-card overflow-hidden"
-               :style="{ border: '2px solid ' + getDisciplineColor(actualitePrincipale.discipline) }">
+          <div v-if="actualitePrincipale"
+            class="card bg-dark-card text-light rounded-4 shadow-lg actu-card overflow-hidden"
+            :style="{ border: '2px solid ' + getDisciplineColor(actualitePrincipale.discipline) }">
             <div class="card-body p-0 d-flex flex-column">
 
               <div class="img-wrapper position-relative">
                 <img :src="getPhotoUrl(actualitePrincipale.imageUrl) || PlaceholderImage"
                   class="card-img-top object-fit-cover actu-principale-img" :alt="actualitePrincipale.titre" />
                 <span class="badge position-absolute top-0 end-m-3 m-3 text-uppercase px-3 py-2 rounded-pill shadow"
-                      :style="{ backgroundColor: getDisciplineColor(actualitePrincipale.discipline), color: '#fff' }">
+                  :style="{ backgroundColor: getDisciplineColor(actualitePrincipale.discipline), color: '#fff' }">
                   {{ actualitePrincipale.discipline }}
                 </span>
               </div>
 
               <div class="p-4 p-md-5 flex-grow-1">
                 <div class="d-flex align-items-center text-muted fs-7 fw-bold mb-2">
-                  <i class="bi bi-clock me-2 text-info-custom" :style="{ color: getDisciplineColor(actualitePrincipale.discipline) }"></i>
-                  Prévu le : {{ formatDate(actualitePrincipale.dateDePublication) }}
+                  <i class="bi bi-clock me-2 text-info-custom"
+                    :style="{ color: getDisciplineColor(actualitePrincipale.discipline) }"></i>
+                    Publié le : {{ formatDate(actualitePrincipale.dateDePublication) }}
                 </div>
 
                 <h3 class="card-title text-white fw-bold display-6 mb-3">
@@ -250,7 +269,7 @@ onMounted(fetchActualites);
                   <div class="card-body p-3">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                       <span class="badge fs-8 text-uppercase px-2 py-1 rounded"
-                            :style="{ backgroundColor: getDisciplineColor(actu.discipline), color: '#fff' }">
+                        :style="{ backgroundColor: getDisciplineColor(actu.discipline), color: '#fff' }">
                         {{ actu.discipline }}
                       </span>
                       <small class="text-muted fs-8">{{ formatDate(actu.dateDePublication) }}</small>

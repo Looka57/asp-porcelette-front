@@ -31,7 +31,6 @@ function closeModal() {
 const articleToUpdate = ref({
   titre: '',
   contenu: '',
-  datePublication: '',
   evenementId: null,
   // Propriétés utilisées pour l'édition de l'image
   imageUrl: null, // URL de l'image existante
@@ -42,6 +41,7 @@ const imageFile = ref(null); // Le nouveau fichier image téléchargé
 const errorMessage = ref('');
 const successMessage = ref('');
 const isLoading = ref(false);
+const datePublication = ref('');
 
 // ════════════════════════════════════════════════════════════════════════════════
 // 🧠 UTILITAIRES ET FONCTIONS D'API
@@ -88,7 +88,7 @@ async function fetchArticleData(id) {
     articleToUpdate.value.titre = data.titre || '';
     articleToUpdate.value.contenu = data.contenu || '';
     // Formatage de la date pour le champ <input type="date"> (ex: 2025-10-24)
-    articleToUpdate.value.datePublication = data.dateDePublication ? data.dateDePublication.split('T')[0] : '';
+    datePublication.value = data.dateDePublication ? new Date(data.dateDePublication).toLocaleDateString('fr-FR') : '';
     articleToUpdate.value.evenementId = data.evenementId;
     articleToUpdate.value.imageUrl = data.imageUrl; // Conserver l'URL actuelle
     articleToUpdate.value.deleteExistingImage = false; // Réinitialiser l'option de suppression
@@ -138,8 +138,8 @@ async function handleSubmit() {
   successMessage.value = '';
   isLoading.value = true;
 
-  if (!articleToUpdate.value.titre || !articleToUpdate.value.contenu || !articleToUpdate.value.datePublication) {
-    errorMessage.value = 'Veuillez remplir tous les champs obligatoires (Titre, Contenu, Date).';
+if (!articleToUpdate.value.titre || !articleToUpdate.value.contenu) {
+  errorMessage.value = 'Veuillez remplir le titre et le contenu.';
     isLoading.value = false;
     return;
   }
@@ -148,7 +148,6 @@ async function handleSubmit() {
   const formData = new FormData();
   formData.append('Titre', articleToUpdate.value.titre);
   formData.append('Contenu', articleToUpdate.value.contenu);
-  formData.append('DatePublication', articleToUpdate.value.datePublication);
 
   // Gestion de EvenementId (comme dans la création)
   const selectedEventId = articleToUpdate.value.evenementId;
@@ -248,10 +247,13 @@ watch(() => [props.modelValue, props.articleId], ([isOpen, id]) => {
                 </div>
 
                 <div class="row">
-                  <div class="col-md-6 mb-3">
-                    <label for="datePublication" class="form-label">Date de publication</label>
-                    <input type="date" class="form-control bg-secondary text-white border-0" id="datePublication"
-                      v-model="articleToUpdate.datePublication">
+               <div class="mb-3">
+                    <label class="form-label">Date de publication</label>
+                    <input type="text" class="form-control bg-secondary text-white border-0" :value="datePublication"
+                      readonly>
+                    <small class="form-text text-muted">
+                      La date de publication ne peut pas être modifiée.
+                    </small>
                   </div>
                 </div>
 

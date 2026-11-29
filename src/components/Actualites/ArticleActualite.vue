@@ -69,15 +69,17 @@ function formatDate(dateString) {
 
 function getArchiveCutoffDate() {
   const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - 10);
-  cutoff.setUTCHours(0, 0, 0, 0);
+  cutoff.setHours(0, 0, 0, 0);
+  cutoff.setDate(cutoff.getDate() - 13);
   return cutoff;
 }
 
 function isArchived(dateString) {
   if (!dateString) return false;
+
   const pubDate = new Date(dateString);
-  pubDate.setUTCHours(0, 0, 0, 0);
+  pubDate.setHours(0, 0, 0, 0);
+
   return pubDate < getArchiveCutoffDate();
 }
 
