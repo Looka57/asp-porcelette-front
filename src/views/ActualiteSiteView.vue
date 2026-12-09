@@ -67,39 +67,38 @@ const filteredActualites = computed(() => {
 // --- Séparation des Actualités Passées et Futures ---
 
 // --- Actualités récentes : période de mise en avant de 14 jours ---
-
-// --- Actualités récentes : 14 jours à partir de la date de publication ---
-
-const dateDebutMiseEnAvant = new Date();
-dateDebutMiseEnAvant.setHours(0, 0, 0, 0);
-dateDebutMiseEnAvant.setDate(dateDebutMiseEnAvant.getDate() - 13);
-
-const actualitesRecentes = computed(() => {
-  return filteredActualites.value.filter(a => {
-    const date = new Date(a.dateDePublication);
-    date.setHours(0, 0, 0, 0);
-
-    return date >= dateDebutMiseEnAvant;
-  });
-});
-
-// L'actualité principale est toujours la plus récemment publiée.
+// La une reste affichée pendant 15 jours à compter de sa publication.
 const actualitePrincipale = computed(() => {
-  return [...actualitesRecentes.value]
-    .sort((a, b) =>
-      new Date(b.dateDePublication) - new Date(a.dateDePublication)
-    )[0];
+  const derniereActualite = filteredActualites.value[0];
+
+  if (!derniereActualite) return null;
+
+  const datePublication = new Date(derniereActualite.dateDePublication);
+  const aujourdHui = new Date();
+
+  // On compare les dates sans tenir compte de l'heure.
+  datePublication.setHours(0, 0, 0, 0);
+  aujourdHui.setHours(0, 0, 0, 0);
+
+  const differenceJours = Math.floor(
+    (aujourdHui - datePublication) / (1000 * 60 * 60 * 24)
+  );
+
+  return differenceJours < 15 ? derniereActualite : null;
 });
 
-// Les autres actualités récentes sont affichées dans la colonne de droite.
+// Les 4 actualités suivantes restent visibles, quel que soit leur âge.
+// Si la une a expiré, l'ancienne une rejoint automatiquement cette liste.
 const actualitesSecondaires = computed(() => {
-  return actualitesRecentes.value
-    .filter(a => a.actualiteId !== actualitePrincipale.value?.actualiteId)
-    .sort((a, b) =>
-      new Date(b.dateDePublication) - new Date(a.dateDePublication)
-    )
-    .slice(0, 4);
+  const actualitesDisponibles = actualitePrincipale.value
+    ? filteredActualites.value.filter(
+        a => a.actualiteId !== actualitePrincipale.value.actualiteId
+      )
+    : filteredActualites.value;
+
+  return actualitesDisponibles.slice(0, 4);
 });
+
 
 
 // ===============================
